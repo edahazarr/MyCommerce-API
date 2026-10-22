@@ -1,0 +1,12 @@
+namespace MyCommerce.API.DTOs;
+
+public class ProductSearchResultDto
+{
+    public long TotalCount { get; set; }
+
+    public int PageNumber { get; set; }
+
+    public int PageSize { get; set; }
+
+    public List<ProductResponseDto> Items { get; set; } = new();
+}

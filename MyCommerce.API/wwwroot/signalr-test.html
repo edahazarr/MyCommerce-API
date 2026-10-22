@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>MyCommerce SignalR Test</title>
+</head>
+<body>
+    <h2>SignalR Bildirim Testi</h2>
+
+    <p id="status">Bağlanıyor...</p>
+    <ul id="notifications"></ul>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("ReceiveNotification", (data) => {
+            const item = document.createElement("li");
+
+            item.textContent =
+                `${data.eventName}: ${data.message}`;
+
+            document.getElementById("notifications")
+                .appendChild(item);
+        });
+
+        connection.onreconnecting(() => {
+            document.getElementById("status").textContent =
+                "Bağlantı yeniden kuruluyor...";
+        });
+
+        connection.onreconnected(() => {
+            document.getElementById("status").textContent =
+                "Bağlandı";
+        });
+
+        async function startConnection() {
+            try {
+                await connection.start();
+
+                document.getElementById("status").textContent =
+                    "Bağlandı";
+            } catch (err) {
+                console.error(err);
+                document.getElementById("status").textContent =
+                    "Bağlantı kurulamadı";
+            }
+        }
+
+        startConnection();
+    </script>
+</body>
+</html>
